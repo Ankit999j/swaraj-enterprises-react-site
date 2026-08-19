@@ -1,6 +1,7 @@
 import { Link, NavLink } from 'react-router-dom';
-export const WHATSAPP = '919876543210';
-export const phone = '+919876543210';
+export const WHATSAPP = '7021143829';
+export const phone = '+7021143829';
+
 const navigation = [['Home', '/'], ['About', '/about'], ['Products', '/products'], ['Manufacturing', '/tshirt-manufacturing'], ['Gallery', '/gallery'], ['Contact', '/contact']];
 export function Header() { const toggleMenu = () => document.querySelector('.site-header nav')?.classList.toggle('open'); return <header className="site-header"><Link className="brand" to="/"><span>SE</span><b>Swaraj<small>ENTERPRISES</small></b></Link><button className="menu-toggle" onClick={toggleMenu} aria-label="Open menu">☰</button><nav>{navigation.map(([label, to]) => <NavLink key={to} end={to === '/'} to={to}>{label}</NavLink>)}</nav><Link className="quote-btn" to="/contact#enquiry">Get a quote <span>→</span></Link></header>; }
 export function Footer() { return <footer><div className="wrap footer-grid"><div><Link className="brand inverse" to="/"><span>SE</span><b>Swaraj<small>ENTERPRISES</small></b></Link><p>Premium knitted trims and apparel manufacturing for businesses that value the finish.</p></div><div><h4>Explore</h4><Link to="/about">About us</Link><Link to="/products">Product catalogue</Link><Link to="/tshirt-manufacturing">T-Shirt manufacturing</Link><Link to="/custom-manufacturing">Custom manufacturing</Link></div><div><h4>Contact</h4><p>Bipin Shopping Centre, Shop No. 2,<br />Govdevi Road, Bhandup West,<br />Mumbai – 400078</p><Link to="/contact#enquiry">Send an enquiry →</Link></div></div><div className="wrap footer-bottom"><span>© 2026 Swaraj Enterprises. All rights reserved.</span><span>GSTIN: 27AGKPD4457E1ZH</span></div></footer>; }
