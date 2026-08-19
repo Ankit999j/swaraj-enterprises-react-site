@@ -1,0 +1,1 @@
+export default function PageHero({ crumb, eyebrow, title, intro }) { return <section className="page-hero"><div className="wrap"><p className="breadcrumb">HOME / {crumb}</p><p className="eyebrow">{eyebrow}</p><h1 dangerouslySetInnerHTML={{ __html: title }} /><p>{intro}</p></div></section>; }
