@@ -1,38 +1,607 @@
-import { Routes, Route, Link } from 'react-router-dom';
+import { Routes, Route, Link, Navigate, useParams } from 'react-router-dom';
 import { Layout, CTA, WHATSAPP } from './components/Layout';
 import PageHero from './components/PageHero';
 
 const images = {
-  hero: 'https://images.unsplash.com/photo-1598032895397-b9472444bf93?auto=format&fit=crop&w=1600&q=90',
-  collar: 'https://images.unsplash.com/photo-1583743814966-8936f37f4678?auto=format&fit=crop&w=1200&q=85',
-  cuff: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=800&q=85',
-  tshirt: 'https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=1100&q=85',
-  custom: 'https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=1100&q=85',
+  hero: '/images/hero-collars.jpg',
+  collar: '/images/product-collars.jpg',
+  cuff: '/images/product-cuffs.jpg',
+  stripe: '/images/stripe-collars.jpg',
+  knit: '/images/knit-detail.jpg',
+  cuffSleeve: '/images/cuff-on-sleeve.jpg',
+  whiteCollar: '/images/white-collar.jpg',
+  colour: '/images/colour-range.jpg',
 };
 
-function Eyebrow({ children, light = false }) { return <p className={`eyebrow${light ? ' light' : ''}`}>{children}</p>; }
-function Reasons({ items, dark = false }) { return <div className="reasons">{items.map(([title, copy], index) => <article key={title}><b style={dark ? { color: '#d8ff48' } : undefined}>0{index + 1}</b><h3>{title}</h3><p>{copy}</p></article>)}</div>; }
-function CtaBand({ title = 'Have a product in mind?<br><em>Let’s make it happen.</em>', text = 'Start a conversation', label = 'Get a quote' }) { return <section className="cta-band"><div className="wrap"><Eyebrow light>{text}</Eyebrow><h2 dangerouslySetInnerHTML={{ __html: title }} /><Link className="round-link" to="/contact#enquiry">{label} <span>↗</span></Link></div></section>; }
+function Eyebrow({ children, light = false }) {
+  return <p className={`eyebrow${light ? ' light' : ''}`}>{children}</p>;
+}
 
-function Home() { const categories = [['Knitted Collars', '01 / Core range', '/products#collars', images.collar, true], ['Knitted Cuffs', '02 / Core range', '/products#cuffs', images.cuff], ['T-Shirt Manufacturing', '03 / Production', '/tshirt-manufacturing', null], ['Custom Manufacturing', '04 / Tailored to you', '/custom-manufacturing', images.custom]]; return <Layout home><section className="hero"><div className="hero-media" style={{ backgroundImage: `linear-gradient(90deg,#10243b 0%,transparent 38%),linear-gradient(0deg,rgba(5,15,25,.25),rgba(5,15,25,.25)),url('${images.hero}')` }} /><div className="hero-content"><Eyebrow light>Established textile manufacturing</Eyebrow><h1>Made to be <em>noticed.</em><br />Built to perform.</h1><p className="hero-copy">Premium knitted collars, cuffs and T-shirt manufacturing for brands, garment makers and businesses that care about the final detail.</p><div className="actions"><CTA to="/products" label="Explore products" /><CTA to="/contact#enquiry" label="Enquire now" extraClass="ghost" /></div></div><div className="hero-stamp"><b>01</b><span>KNITWEAR<br />MANUFACTURING</span></div><div className="hero-scroll">SCROLL TO DISCOVER <span>↓</span></div></section><section className="intro wrap"><div><Eyebrow>Swaraj Enterprises</Eyebrow><h2>Crafted for the brands that make a <em>mark.</em></h2></div><div className="intro-copy"><p>We turn textile requirements into dependable production. From refined rib collars to complete T-shirt programs, every order is handled with a practical B2B mindset: quality, consistency and delivery you can count on.</p><Link className="text-link" to="/about">Meet our manufacturing approach <span>→</span></Link></div></section><section className="category-section"><div className="wrap section-head"><div><Eyebrow>What we make</Eyebrow><h2>Our product <em>range.</em></h2></div><Link className="text-link" to="/products">View full catalogue <span>→</span></Link></div><div className="categories wrap">{categories.map(([title, tag, href, image, wide]) => <Link key={title} className={`category-card${wide ? ' wide' : ''}${!image ? ' dark-card' : ''}`} to={href}>{image && <img src={image} alt={title} />}<div><span>{tag}</span><h3>{title.split(' ').map((word, i) => <>{word}{i === 0 && <br />}</>)}</h3>{!image && <p>From fabric to finishing, managed under one roof.</p>}<i>→</i></div></Link>)}</div></section><section className="manufacture"><div className="wrap manufacture-grid"><div className="process-photo"><img src="https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=1100&q=85" alt="Garment production detail" /><span>FROM CONCEPT<br />TO CONSISTENCY</span></div><div><Eyebrow light>The Swaraj standard</Eyebrow><h2>Detail isn’t an extra. It’s the <em>foundation.</em></h2><p>Technical know-how, material care and a sharp eye for the smallest finish. That’s how we help every product feel like it belongs to your brand.</p><div className="stats"><div><strong>08+</strong><span>Years of<br />experience</span></div><div><strong>B2B</strong><span>Focused<br />production</span></div><div><strong>100%</strong><span>Made to<br />specification</span></div></div><CTA to="/custom-manufacturing" label="Our capabilities" extraClass="pale" /></div></div></section><section className="why wrap"><Eyebrow>Why Swaraj</Eyebrow><div className="why-heading"><h2>The right partner for a more <em>reliable</em> supply chain.</h2><p>We make the manufacturing side feel straightforward, so you can focus on your next collection, buyer or order.</p></div><Reasons items={reasons} /></section><CtaBand /></Layout>; }
-const reasons = [['Consistent quality', 'Production standards that remain dependable from sample to bulk.'], ['Custom specifications', 'Colour, material, pattern and finishing tailored around your brief.'], ['Bulk-ready supply', 'Built to support growing B2B requirements with clarity and care.'], ['Direct support', 'Practical guidance and straightforward communication throughout.']];
+function Reasons({ items, dark = false }) {
+  return (
+    <div className="reasons">
+      {items.map(([title, copy], index) => (
+        <article key={title}>
+          <b style={dark ? { color: '#d8ff48' } : undefined}>0{index + 1}</b>
+          <h3>{title}</h3>
+          <p>{copy}</p>
+        </article>
+      ))}
+    </div>
+  );
+}
 
-function About() { return <Layout><PageHero crumb="ABOUT US" eyebrow="Our story" title="Manufacturing partnerships, built on <em>trust.</em>" intro="Swaraj Enterprises brings care, consistency and flexibility to the essential finishing details of apparel production." /><section className="split wrap"><img src="https://images.unsplash.com/photo-1525507119028-ed4c629a60a3?auto=format&fit=crop&w=1100&q=85" alt="Apparel garments in a production environment" /><div><Eyebrow>Who we are</Eyebrow><h2>A practical partner for serious <em>apparel businesses.</em></h2><p>Based in Mumbai, we manufacture knitted collars, cuffs and T-shirts for garment brands, wholesalers and manufacturers. Our work is defined by a simple belief: the smallest components deserve the same precision as the finished garment.</p><p>Whether you need a dependable repeat supply or a new custom development, our team helps turn your requirement into production that feels considered and consistent.</p><Checklist items={['B2B-focused manufacturing', 'Flexible custom development', 'Quality-first production approach', 'Clear, professional service']} /></div></section><section className="manufacture"><div className="wrap manufacture-grid"><div><Eyebrow light>Our promise</Eyebrow><h2>Made with control. Delivered with <em>confidence.</em></h2><p>We work closely with each requirement, bringing the right material, construction and finish together for your intended use.</p><CTA to="/contact#enquiry" label="Talk to our team" extraClass="pale" /></div><div className="process-photo"><img src="https://images.unsplash.com/photo-1604176354204-9268737828e4?auto=format&fit=crop&w=1000&q=85" alt="Clothing manufacturing detail" /><span>CONSISTENCY IN<br />EVERY COMPONENT</span></div></div></section><section className="why wrap"><Eyebrow>What matters to us</Eyebrow><div className="why-heading"><h2>Quality isn’t a final check. It’s part of every <em>decision.</em></h2><p>From product development through to bulk supply, we aim to make doing business easier.</p></div><Reasons items={reasons} /></section></Layout>; }
-function Checklist({ items }) { return <ul className="check-list">{items.map(item => <li key={item}>{item}</li>)}</ul>; }
+function CtaBand({
+  title = 'Need collars or cuffs?<br><em>Let’s make them to spec.</em>',
+  text = 'Start a conversation',
+  label = 'Get a quote',
+}) {
+  return (
+    <section className="cta-band">
+      <div className="wrap">
+        <Eyebrow light>{text}</Eyebrow>
+        <h2 dangerouslySetInnerHTML={{ __html: title }} />
+        <Link className="round-link" to="/contact#enquiry">{label} <span>↗</span></Link>
+      </div>
+    </section>
+  );
+}
 
-const productList = [['Ribbed polo collars', '01 / Knitted collars', 'Durable, clean-finish collars for polo T-shirts and uniforms. Available in custom rib, stripe and colour combinations.', images.collar, true, '/product-detail'], ['Ribbed sleeve cuffs', '02 / Knitted cuffs', 'Comfortable, resilient cuffs made for sweatshirts, polos and knitwear.', images.cuff, false, '/product-detail'], ['Bulk T-shirt programs', '03 / T-Shirt manufacturing', 'Fabric, fit and finishing options for branded and promotional apparel.', images.tshirt, false, '/tshirt-manufacturing'], ['Striped contrast collars', '04 / Knitted collars', 'Distinctive contrast stripes and tipping for a refined branded look.', 'https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=800&q=85', false, '/product-detail'], ['Custom textile components', '05 / Custom products', 'Tell us the material, GSM, size, pattern and quantity you need.', 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=85', false, '/custom-manufacturing']];
-function Products() { return <Layout><PageHero crumb="PRODUCTS" eyebrow="Product catalogue" title="The details that bring a garment <em>together.</em>" intro="Explore our core product range. Every product can be made around your preferred specification, colour, material and application." /><section className="products wrap"><div className="catalogue-grid">{productList.map(([name, tag, description, image, featured, href]) => <article key={name} className={`product-card${featured ? ' featured' : ''}`} id={name.includes('collars') ? 'collars' : name.includes('cuffs') ? 'cuffs' : undefined}><img src={image} alt={name} /><span className="tag">{tag}</span><h3>{name}</h3><p>{description}</p><Link className="text-link" to={href}>{href === '/product-detail' ? 'View specifications' : 'Explore manufacturing'} <span>→</span></Link></article>)}</div></section><CtaBand title="Let’s create to your <em>brief.</em>" text="Need something specific?" label="Enquire now" /></Layout>; }
+function Checklist({ items }) {
+  return <ul className="check-list">{items.map((item) => <li key={item}>{item}</li>)}</ul>;
+}
 
-function ProductDetail() { const whatsapp = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent('Hello Swaraj Enterprises, I am interested in Ribbed Polo Collars. Please share more details.')}`; const specs = [['Material', 'Polyester, cotton blend or as specified'], ['Size options', 'Custom width, length and neckline fit'], ['Colours', 'Solid, contrast, stripe or Pantone-matched'], ['Pattern', 'Rib, flat knit, jacquard and tipping options'], ['Applications', 'Polos, uniforms, workwear and fashion garments'], ['Customisation', 'Fully made to your technical requirement']]; return <Layout><section className="product-detail wrap"><div className="product-image-main"><img src={images.collar} alt="Custom ribbed collar on a polo T-shirt" /></div><div><p className="detail-label">Knitted collars / SE-01</p><h1>Ribbed polo collars</h1><p className="detail-intro">Clean, durable knitted collars designed for polo T-shirts, uniforms and branded apparel. Developed to your preferred look, hand-feel and use-case.</p><div className="specs">{specs.map(([label, value]) => <div key={label}><b>{label}</b><span>{value}</span></div>)}</div><div className="detail-actions"><CTA /><a className="btn" href={whatsapp} target="_blank" rel="noreferrer">WhatsApp enquiry</a></div></div></section></Layout>; }
+const reasons = [
+  ['Consistent quality', 'Rib, colour and finish that stay dependable from sample collars and cuffs through to bulk.'],
+  ['Custom specifications', 'Width, length, GSM, yarn, stripe and tipping matched to your collar or cuff brief.'],
+  ['Bulk-ready supply', 'Repeatable knitted trim production for garment makers who need volume without variation.'],
+  ['Direct support', 'Straightforward guidance on collar and cuff development, sampling and delivery.'],
+];
 
-function TshirtManufacturing() { return <Layout><PageHero crumb="MANUFACTURING" eyebrow="Bulk apparel supply" title="T-shirts made for your brand, your market and your <em>requirements.</em>" intro="From a simple bulk basic to a specified branded garment, we bring together fabric, construction and finishing for confident B2B supply." /><section className="split wrap"><img src={images.tshirt} alt="T-shirts in multiple colours" /><div><Eyebrow>Our capability</Eyebrow><h2>A dependable build for every <em>brief.</em></h2><p>We support T-shirt manufacturing requirements across retail collections, uniforms, corporate promotions and wholesale supply.</p><Checklist items={['Round neck, polo, V-neck and custom styles', 'Cotton, polyester, blends and fabric options', 'Multiple colour and size ranges', 'Printing, embroidery and branding readiness', 'Bulk manufacturing and supply capability']} /><Link className="text-link" to="/contact#enquiry">Discuss your requirement <span>→</span></Link></div></section><section className="manufacture"><div className="wrap"><Eyebrow light>A simple production journey</Eyebrow><h2 style={{ maxWidth: 700 }}>Your brief, translated into a garment that <em>works.</em></h2><div style={{ marginTop: 55 }}><Reasons dark items={[['Requirement', 'Style, quantity, material, colour and intended application.'], ['Development', 'Specification, samples and finishing direction aligned.'], ['Production', 'Controlled bulk manufacturing with attention to consistency.'], ['Supply', 'Product prepared for straightforward business delivery.']]} /></div></div></section><CtaBand title="Need T-shirts in <em>bulk?</em>" text="Let’s discuss your program" label="Get in touch" /></Layout>; }
+function Home() {
+  const categories = [
+    ['Knitted Collars', '01 / Core range', '/products#collars', images.collar, true],
+    ['Knitted Cuffs', '02 / Core range', '/products#cuffs', images.cuff],
+    ['Custom collars & cuffs', '03 / Made to spec', '/custom-manufacturing', images.colour],
+  ];
 
-function CustomManufacturing() { return <Layout><PageHero crumb="CUSTOM MANUFACTURING" eyebrow="Built around your brief" title="Made according to your <em>requirements.</em>" intro="Bring us your reference, sketch, technical need or idea. We’ll work with you to shape it into a considered manufacturing requirement." /><section className="split wrap"><div><Eyebrow>Custom possibilities</Eyebrow><h2>Your product. Your <em>specification.</em></h2><p>Custom manufacturing makes it possible to align your product with the way it needs to look, perform and represent your business.</p><Checklist items={['Colour and yarn selection', 'Size, width and dimensional specifications', 'Rib, jacquard, stripe and pattern development', 'Material composition and GSM', 'Quantity and packaging requirements', 'Reference-based custom development']} /><CTA label="Send your requirement" /></div><img src={images.custom} alt="Collection of different garment colours and fabrics" /></section><section className="why wrap"><Eyebrow>How to start</Eyebrow><div className="why-heading"><h2>Give us the context. We’ll help shape the <em>detail.</em></h2><p>Even if your requirement isn’t fully technical yet, a few helpful inputs can get the right conversation started.</p></div><Reasons items={[['Share a reference', 'Send a photo, sample, sketch or existing specification.'], ['Tell us the purpose', 'Let us know where and how the product will be used.'], ['Confirm your needs', 'Specify quantities, dimensions, colour and preferred material.'], ['Discuss production', 'We’ll take the next step with a clearer requirement.']]} /></section></Layout>; }
+  return (
+    <Layout home>
+      <section className="hero">
+        <div
+          className="hero-media"
+          style={{
+            backgroundImage: `linear-gradient(90deg,#10243b 0%,transparent 38%),linear-gradient(0deg,rgba(5,15,25,.25),rgba(5,15,25,.25)),url('${images.hero}')`,
+          }}
+        />
+        <div className="hero-content">
+          <Eyebrow light>Specialist knitted trims</Eyebrow>
+          <h1>Collars and cuffs,<br />made to <em>perform.</em></h1>
+          <p className="hero-copy">
+            Swaraj Enterprises manufactures premium knitted collars and knitted cuffs for garment brands, exporters and factories that care about the finish of every piece.
+          </p>
+          <div className="actions">
+            <CTA to="/products" label="Explore collars & cuffs" />
+            <CTA to="/contact#enquiry" label="Enquire now" extraClass="ghost" />
+          </div>
+        </div>
+        <div className="hero-stamp">
+          <b>01</b>
+          <span>COLLARS<br />&amp; CUFFS</span>
+        </div>
+        <div className="hero-scroll">SCROLL TO DISCOVER <span>↓</span></div>
+      </section>
 
-function Gallery() { const gallery = [images.tshirt, images.custom, images.collar, 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=85', 'https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=800&q=85', 'https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=800&q=85', 'https://images.unsplash.com/photo-1525507119028-ed4c629a60a3?auto=format&fit=crop&w=800&q=85', 'https://images.unsplash.com/photo-1604176354204-9268737828e4?auto=format&fit=crop&w=800&q=85']; const captions = ['APPAREL DETAIL', 'COLOUR DEVELOPMENT', 'KNITTED COLLAR', 'FINISHED APPAREL', 'FABRIC & FINISH', 'PRODUCT DEVELOPMENT', 'APPAREL PRODUCTION', 'TEXTURE STUDY']; return <Layout><PageHero crumb="GALLERY" eyebrow="In focus" title="Material, colour and the <em>finished detail.</em>" intro="A look at the knitwear, apparel and material moments that inspire the quality behind our work." /><section className="gallery-grid wrap">{gallery.map((image, index) => <figure key={image}><img src={image} alt={captions[index]} /><figcaption>{captions[index]}</figcaption></figure>)}</section></Layout>; }
+      <section className="intro wrap">
+        <div>
+          <Eyebrow>Swaraj Enterprises</Eyebrow>
+          <h2>Focused on the trims that finish a <em>garment.</em></h2>
+        </div>
+        <div className="intro-copy">
+          <p>
+            We manufacture only knitted collars and knitted cuffs. From refined polo collars to resilient sleeve cuffs, every order is handled with a practical B2B mindset: accurate specification, consistent knitting and delivery you can count on.
+          </p>
+          <Link className="text-link" to="/about">Meet our manufacturing approach <span>→</span></Link>
+        </div>
+      </section>
 
-function Contact() { const onSubmit = event => { event.preventDefault(); event.currentTarget.reset(); event.currentTarget.querySelector('.form-message')?.classList.add('show'); }; return <Layout><PageHero crumb="CONTACT" eyebrow="Let’s talk" title="Your next requirement starts with a <em>conversation.</em>" intro="Tell us what you’re looking to make, source or develop. Our team will get back to you shortly." /><section className="contact-layout wrap"><div className="contact-info"><Eyebrow>Swaraj Enterprises</Eyebrow><h2>Visit, call or send us your <em>brief.</em></h2><p>Bipin Shopping Centre, Shop No. 2, 1 & 2 Floor, Govdevi Road, Bhandup West, Mumbai – 400078</p><div className="contact-items"><div><span>Phone & WhatsApp</span><a href="tel:+919876543210">+91 98765 43210</a></div><div><span>Email</span><a href="mailto:info@swarajenterprises.in">info@swarajenterprises.in</a></div><div><span>Business hours</span><strong>Mon–Sat / 10:00 AM – 7:00 PM</strong></div><div><span>GSTIN</span><strong>27AGKPD4457E1ZH</strong></div></div><a className="text-link" href="https://maps.google.com/?q=Bipin+Shopping+Centre+Govdevi+Road+Bhandup+West+Mumbai" target="_blank" rel="noreferrer">Open in Google Maps <span>↗</span></a></div><form className="enquiry-form" id="enquiry" onSubmit={onSubmit}><Eyebrow>Business enquiry</Eyebrow><h2>Tell us what you need.</h2><p style={{ fontSize: 12, color: '#5b686d' }}>Fields marked by nature of the request will help us respond more effectively.</p><div className="form-grid"><Field label="Name" required /><Field label="Company name" placeholder="Company / brand" /><Field label="Phone number" type="tel" required placeholder="Your phone number" /><Field label="WhatsApp number" type="tel" placeholder="If different" /><Field label="Email" type="email" required placeholder="you@company.com" /><div className="field"><label>Product interested in</label><select><option>Knitted Collars</option><option>Knitted Cuffs</option><option>T-Shirt Manufacturing</option><option>Custom Manufacturing</option><option>Other</option></select></div><Field label="Quantity requirement" placeholder="e.g. 1,000 pieces" /><Field label="Reference image" type="file" /><div className="field full"><label>Requirements / message</label><textarea required placeholder="Please share material, colours, sizing, application or any other useful details." /></div></div><button className="btn primary" type="submit">Submit enquiry <span>→</span></button><p className="form-message" aria-live="polite">Thank you for your enquiry. Our team will contact you shortly.</p></form></section></Layout>; }
-function Field({ label, type = 'text', required, placeholder }) { return <div className="field"><label>{label}</label><input type={type} required={required} placeholder={placeholder || (type === 'file' ? undefined : `Your ${label.toLowerCase()}`)} accept={type === 'file' ? 'image/*' : undefined} /></div>; }
+      <section className="category-section">
+        <div className="wrap section-head">
+          <div>
+            <Eyebrow>What we make</Eyebrow>
+            <h2>Our collar and cuff <em>range.</em></h2>
+          </div>
+          <Link className="text-link" to="/products">View full catalogue <span>→</span></Link>
+        </div>
+        <div className="categories wrap">
+          {categories.map(([title, tag, href, image, wide]) => (
+            <Link key={title} className={`category-card${wide ? ' wide' : ''}`} to={href}>
+              <img src={image} alt={title} />
+              <div>
+                <span>{tag}</span>
+                <h3>
+                  {title.split(' ')[0]}
+                  <br />
+                  {title.split(' ').slice(1).join(' ')}
+                </h3>
+                <i>→</i>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
 
-function App() { return <Routes><Route path="/" element={<Home />} /><Route path="/about" element={<About />} /><Route path="/products" element={<Products />} /><Route path="/product-detail" element={<ProductDetail />} /><Route path="/tshirt-manufacturing" element={<TshirtManufacturing />} /><Route path="/custom-manufacturing" element={<CustomManufacturing />} /><Route path="/gallery" element={<Gallery />} /><Route path="/contact" element={<Contact />} /><Route path="*" element={<Home />} /></Routes>; }
+      <section className="manufacture">
+        <div className="wrap manufacture-grid">
+          <div className="process-photo">
+            <img src={images.knit} alt="Knitted rib used for collars and cuffs" />
+            <span>FROM SAMPLE<br />TO BULK TRIMS</span>
+          </div>
+          <div>
+            <Eyebrow light>The Swaraj standard</Eyebrow>
+            <h2>A collar or cuff should feel like part of the <em>garment.</em></h2>
+            <p>
+              Technical knitting, yarn control and a sharp eye for rib, recovery and colour. That is how we help every collar and cuff sit cleanly on your polo, sweatshirt or knitwear.
+            </p>
+            <div className="stats">
+              <div>
+                <strong>08+</strong>
+                <span>Years of<br />trim knitting</span>
+              </div>
+              <div>
+                <strong>B2B</strong>
+                <span>Collars &amp;<br />cuffs only</span>
+              </div>
+              <div>
+                <strong>100%</strong>
+                <span>Made to<br />specification</span>
+              </div>
+            </div>
+            <CTA to="/custom-manufacturing" label="Custom collars & cuffs" extraClass="pale" />
+          </div>
+        </div>
+      </section>
+
+      <section className="why wrap">
+        <Eyebrow>Why Swaraj</Eyebrow>
+        <div className="why-heading">
+          <h2>A specialist partner for knitted <em>collars and cuffs.</em></h2>
+          <p>We keep the supply of trims straightforward, so you can focus on the garment, the buyer and the next order.</p>
+        </div>
+        <Reasons items={reasons} />
+      </section>
+      <CtaBand />
+    </Layout>
+  );
+}
+
+function About() {
+  return (
+    <Layout>
+      <PageHero
+        crumb="ABOUT US"
+        eyebrow="Our story"
+        title="Collar and cuff manufacturing, built on <em>trust.</em>"
+        intro="Swaraj Enterprises is a Mumbai-based manufacturer of knitted collars and knitted cuffs for garment brands, wholesalers and factories."
+      />
+      <section className="split wrap">
+        <img src={images.whiteCollar} alt="Knitted polo collar close-up" />
+        <div>
+          <Eyebrow>Who we are</Eyebrow>
+          <h2>A practical partner for serious <em>trim buyers.</em></h2>
+          <p>
+            We manufacture only knitted collars and knitted cuffs. Our work is defined by a simple belief: the collar and the cuff deserve the same precision as the finished garment.
+          </p>
+          <p>
+            Whether you need a dependable repeat supply of polo collars or a new cuff development, our team helps turn your requirement into production that feels considered and consistent.
+          </p>
+          <Checklist
+            items={[
+              'Knitted collars and knitted cuffs only',
+              'Flexible custom development of trims',
+              'Quality-first knitting and finishing',
+              'Clear, professional B2B service',
+            ]}
+          />
+        </div>
+      </section>
+      <section className="manufacture">
+        <div className="wrap manufacture-grid">
+          <div>
+            <Eyebrow light>Our promise</Eyebrow>
+            <h2>Made with control. Delivered with <em>confidence.</em></h2>
+            <p>
+              We work closely with each collar and cuff brief, bringing the right yarn, rib, colour and recovery together for your intended garment.
+            </p>
+            <CTA to="/contact#enquiry" label="Talk to our team" extraClass="pale" />
+          </div>
+          <div className="process-photo">
+            <img src={images.cuffSleeve} alt="Knitted rib cuff on a sleeve" />
+            <span>CONSISTENCY IN<br />EVERY COLLAR &amp; CUFF</span>
+          </div>
+        </div>
+      </section>
+      <section className="why wrap">
+        <Eyebrow>What matters to us</Eyebrow>
+        <div className="why-heading">
+          <h2>Quality isn’t a final check. It’s part of every <em>decision.</em></h2>
+          <p>From trim development through to bulk collar and cuff supply, we aim to make doing business easier.</p>
+        </div>
+        <Reasons items={reasons} />
+      </section>
+    </Layout>
+  );
+}
+
+const productList = [
+  {
+    slug: 'ribbed-polo-collars',
+    name: 'Ribbed polo collars',
+    tag: '01 / Knitted collars',
+    description: 'Clean-finish knitted collars for polos, uniforms and branded knitwear. Available in custom rib, stripe and colour combinations.',
+    image: images.collar,
+    featured: true,
+    section: 'collars',
+  },
+  {
+    slug: 'ribbed-sleeve-cuffs',
+    name: 'Ribbed sleeve cuffs',
+    tag: '02 / Knitted cuffs',
+    description: 'Comfortable, resilient knitted cuffs for sweatshirts, polos and knitwear, developed for stretch, recovery and a clean finish.',
+    image: images.cuff,
+    featured: false,
+    section: 'cuffs',
+  },
+  {
+    slug: 'striped-contrast-collars',
+    name: 'Striped contrast collars',
+    tag: '03 / Knitted collars',
+    description: 'Distinctive contrast stripes and tipping on knitted collars for a refined branded look.',
+    image: images.stripe,
+    featured: false,
+    section: 'collars',
+  },
+  {
+    slug: 'heavy-knit-cuffs',
+    name: 'Heavy knit cuffs',
+    tag: '04 / Knitted cuffs',
+    description: 'Denser rib cuffs for outerwear and heavier knit programs, with controlled width and stretch.',
+    image: images.cuffSleeve,
+    featured: false,
+    section: 'cuffs',
+  },
+  {
+    slug: 'custom-collars-cuffs',
+    name: 'Custom collars & cuffs',
+    tag: '05 / Made to spec',
+    description: 'Share material, GSM, size, pattern and quantity. We develop collars and cuffs around your brief.',
+    image: images.colour,
+    featured: false,
+    section: 'custom',
+    href: '/custom-manufacturing',
+  },
+];
+
+const productDetails = {
+  'ribbed-polo-collars': {
+    label: 'Knitted collars / SE-01',
+    name: 'Ribbed polo collars',
+    intro: 'Clean, durable knitted collars designed for polos, uniforms and branded apparel. Developed to your preferred look, hand-feel and neckline fit.',
+    image: images.collar,
+    specs: [
+      ['Material', 'Polyester, cotton blend or as specified'],
+      ['Size options', 'Custom width, length and neckline fit'],
+      ['Colours', 'Solid, contrast, stripe or Pantone-matched'],
+      ['Pattern', 'Rib, flat knit, jacquard and tipping options'],
+      ['Applications', 'Polos, uniforms, workwear and knitwear'],
+      ['Customisation', 'Fully made to your technical requirement'],
+    ],
+  },
+  'ribbed-sleeve-cuffs': {
+    label: 'Knitted cuffs / SE-02',
+    name: 'Ribbed sleeve cuffs',
+    intro: 'Stretch-ready knitted cuffs with a clean finish for sweatshirts, polos and knitwear. Built for recovery, comfort and a consistent circumference.',
+    image: images.cuff,
+    specs: [
+      ['Material', 'Polyester, cotton blend or as specified'],
+      ['Size options', 'Custom width, length and stretch'],
+      ['Colours', 'Solid, contrast, stripe or Pantone-matched'],
+      ['Pattern', '1x1, 2x2 rib and custom constructions'],
+      ['Applications', 'Sweatshirts, polos and knitwear'],
+      ['Customisation', 'Fully made to your technical requirement'],
+    ],
+  },
+  'striped-contrast-collars': {
+    label: 'Knitted collars / SE-03',
+    name: 'Striped contrast collars',
+    intro: 'Knitted collars with contrast stripes and tipping, developed for brands that want a distinctive neckline without compromising rib quality.',
+    image: images.stripe,
+    specs: [
+      ['Material', 'Polyester, cotton blend or as specified'],
+      ['Size options', 'Custom width, length and neckline fit'],
+      ['Colours', 'Multi-colour stripe and tipping combinations'],
+      ['Pattern', 'Tipping, engineered stripe and contrast ribs'],
+      ['Applications', 'Fashion polos, sportswear and uniforms'],
+      ['Customisation', 'Fully made to your technical requirement'],
+    ],
+  },
+  'heavy-knit-cuffs': {
+    label: 'Knitted cuffs / SE-04',
+    name: 'Heavy knit cuffs',
+    intro: 'Denser knitted cuffs for heavier garments, with controlled stretch so the cuff holds its shape through wear and wash.',
+    image: images.cuffSleeve,
+    specs: [
+      ['Material', 'Heavier blends and yarns as specified'],
+      ['Size options', 'Custom width, length and recovery'],
+      ['Colours', 'Solid, contrast or Pantone-matched'],
+      ['Pattern', 'Heavier rib constructions'],
+      ['Applications', 'Outerwear, heavy sweatshirts and knitwear'],
+      ['Customisation', 'Fully made to your technical requirement'],
+    ],
+  },
+};
+
+function Products() {
+  return (
+    <Layout>
+      <PageHero
+        crumb="PRODUCTS"
+        eyebrow="Collar & cuff catalogue"
+        title="Knitted collars and cuffs, made to <em>specification.</em>"
+        intro="Explore our range. Every collar and cuff can be made around your preferred specification, colour, material and application."
+      />
+      <section className="products wrap">
+        <div className="catalogue-grid">
+          {productList.map((product) => (
+            <article
+              key={product.slug}
+              className={`product-card${product.featured ? ' featured' : ''}`}
+              id={product.section}
+            >
+              <img src={product.image} alt={product.name} />
+              <span className="tag">{product.tag}</span>
+              <h3>{product.name}</h3>
+              <p>{product.description}</p>
+              <Link className="text-link" to={product.href || `/products/${product.slug}`}>
+                {product.href ? 'Discuss custom trims' : 'View specifications'} <span>→</span>
+              </Link>
+            </article>
+          ))}
+        </div>
+      </section>
+      <CtaBand title="Let’s knit to your <em>brief.</em>" text="Need a specific collar or cuff?" label="Enquire now" />
+    </Layout>
+  );
+}
+
+function ProductDetail() {
+  const { slug } = useParams();
+  const product = productDetails[slug];
+  if (!product) return <Navigate to="/products" replace />;
+
+  const whatsapp = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hello Swaraj Enterprises, I am interested in ${product.name}. Please share more details.`)}`;
+
+  return (
+    <Layout>
+      <section className="product-detail wrap">
+        <div className="product-image-main">
+          <img src={product.image} alt={product.name} />
+        </div>
+        <div>
+          <p className="detail-label">{product.label}</p>
+          <h1>{product.name}</h1>
+          <p className="detail-intro">{product.intro}</p>
+          <div className="specs">
+            {product.specs.map(([label, value]) => (
+              <div key={label}>
+                <b>{label}</b>
+                <span>{value}</span>
+              </div>
+            ))}
+          </div>
+          <div className="detail-actions">
+            <CTA />
+            <a className="btn" href={whatsapp} target="_blank" rel="noreferrer">WhatsApp enquiry</a>
+          </div>
+        </div>
+      </section>
+    </Layout>
+  );
+}
+
+function CustomManufacturing() {
+  return (
+    <Layout>
+      <PageHero
+        crumb="CUSTOM COLLARS & CUFFS"
+        eyebrow="Built around your brief"
+        title="Custom knitted collars and cuffs, made to <em>your requirement.</em>"
+        intro="Bring us a reference, sample or technical sheet. We develop collars and cuffs around colour, rib, size and yarn — nothing else."
+      />
+      <section className="split wrap">
+        <div>
+          <Eyebrow>Custom possibilities</Eyebrow>
+          <h2>Your collar. Your cuff. Your <em>specification.</em></h2>
+          <p>
+            Custom development lets you match the collar and cuff to the garment they will finish — look, recovery, colour and hand-feel included.
+          </p>
+          <Checklist
+            items={[
+              'Colour and yarn selection for collars and cuffs',
+              'Width, length and dimensional specifications',
+              'Rib, jacquard, stripe and tipping development',
+              'Material composition and GSM',
+              'Quantity and packing for trim supply',
+              'Reference-based collar and cuff development',
+            ]}
+          />
+          <CTA label="Send your requirement" />
+        </div>
+        <img src={images.colour} alt="Colour range of knitted collars and cuffs" />
+      </section>
+      <section className="why wrap">
+        <Eyebrow>How to start</Eyebrow>
+        <div className="why-heading">
+          <h2>Give us the context. We’ll help shape the <em>trim.</em></h2>
+          <p>Even if the collar or cuff brief isn’t fully technical yet, a few helpful inputs can get the right conversation started.</p>
+        </div>
+        <Reasons
+          items={[
+            ['Share a reference', 'Send a photo, sample, sketch or existing collar or cuff specification.'],
+            ['Tell us the garment', 'Let us know whether the trim is for a polo, sweatshirt, uniform or knitwear.'],
+            ['Confirm your needs', 'Specify quantities, dimensions, colour and preferred material.'],
+            ['Discuss production', 'We’ll take the next step with a clearer collar or cuff requirement.'],
+          ]}
+        />
+      </section>
+    </Layout>
+  );
+}
+
+function Gallery() {
+  const gallery = [
+    [images.hero, 'KNITTED COLLARS'],
+    [images.collar, 'RIBBED POLO COLLAR'],
+    [images.cuff, 'KNITTED CUFFS'],
+    [images.stripe, 'STRIPE & TIPPING'],
+    [images.knit, 'RIB TEXTURE'],
+    [images.cuffSleeve, 'CUFF FINISH'],
+    [images.whiteCollar, 'CLEAN COLLAR DETAIL'],
+    [images.colour, 'COLOUR DEVELOPMENT'],
+  ];
+
+  return (
+    <Layout>
+      <PageHero
+        crumb="GALLERY"
+        eyebrow="In focus"
+        title="Collars, cuffs and the <em>knit that holds them.</em>"
+        intro="A look at the knitted collars, cuffs, rib textures and colour work that sit behind our production."
+      />
+      <section className="gallery-grid wrap">
+        {gallery.map(([image, caption]) => (
+          <figure key={caption}>
+            <img src={image} alt={caption} />
+            <figcaption>{caption}</figcaption>
+          </figure>
+        ))}
+      </section>
+    </Layout>
+  );
+}
+
+function Contact() {
+  const onSubmit = (event) => {
+    event.preventDefault();
+    event.currentTarget.reset();
+    event.currentTarget.querySelector('.form-message')?.classList.add('show');
+  };
+
+  return (
+    <Layout>
+      <PageHero
+        crumb="CONTACT"
+        eyebrow="Let’s talk"
+        title="Your next collar or cuff order starts with a <em>conversation.</em>"
+        intro="Tell us the collar or cuff you need to source or develop. Our team will get back to you shortly."
+      />
+      <section className="contact-layout wrap">
+        <div className="contact-info">
+          <Eyebrow>Swaraj Enterprises</Eyebrow>
+          <h2>Visit, call or send us your <em>brief.</em></h2>
+          <p>Bipin Shopping Centre, Shop No. 2, 1 & 2 Floor, Govdevi Road, Bhandup West, Mumbai – 400078</p>
+          <div className="contact-items">
+            <div>
+              <span>Phone & WhatsApp</span>
+              <a href="tel:+917021143829">+91 70211 43829</a>
+            </div>
+            <div>
+              <span>Email</span>
+              <a href="mailto:info@swarajenterprises.in">info@swarajenterprises.in</a>
+            </div>
+            <div>
+              <span>Business hours</span>
+              <strong>Mon–Sat / 10:00 AM – 7:00 PM</strong>
+            </div>
+            <div>
+              <span>GSTIN</span>
+              <strong>27AGKPD4457E1ZH</strong>
+            </div>
+          </div>
+          <a
+            className="text-link"
+            href="https://maps.google.com/?q=Bipin+Shopping+Centre+Govdevi+Road+Bhandup+West+Mumbai"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Open in Google Maps <span>↗</span>
+          </a>
+        </div>
+        <form className="enquiry-form" id="enquiry" onSubmit={onSubmit}>
+          <Eyebrow>Business enquiry</Eyebrow>
+          <h2>Tell us the collar or cuff you need.</h2>
+          <p style={{ fontSize: 12, color: '#5b686d' }}>Share specification details so we can respond more effectively.</p>
+          <div className="form-grid">
+            <Field label="Name" required />
+            <Field label="Company name" placeholder="Company / brand" />
+            <Field label="Phone number" type="tel" required placeholder="Your phone number" />
+            <Field label="WhatsApp number" type="tel" placeholder="If different" />
+            <Field label="Email" type="email" required placeholder="you@company.com" />
+            <div className="field">
+              <label>Product interested in</label>
+              <select>
+                <option>Knitted Collars</option>
+                <option>Knitted Cuffs</option>
+                <option>Custom collars & cuffs</option>
+              </select>
+            </div>
+            <Field label="Quantity requirement" placeholder="e.g. 1,000 pieces" />
+            <Field label="Reference image" type="file" />
+            <div className="field full">
+              <label>Requirements / message</label>
+              <textarea
+                required
+                placeholder="Please share material, colours, sizing, rib type, garment application or any other useful details for collars and cuffs."
+              />
+            </div>
+          </div>
+          <button className="btn primary" type="submit">Submit enquiry <span>→</span></button>
+          <p className="form-message" aria-live="polite">Thank you for your enquiry. Our team will contact you shortly.</p>
+        </form>
+      </section>
+    </Layout>
+  );
+}
+
+function Field({ label, type = 'text', required, placeholder }) {
+  return (
+    <div className="field">
+      <label>{label}</label>
+      <input
+        type={type}
+        required={required}
+        placeholder={placeholder || (type === 'file' ? undefined : `Your ${label.toLowerCase()}`)}
+        accept={type === 'file' ? 'image/*' : undefined}
+      />
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/about" element={<About />} />
+      <Route path="/products" element={<Products />} />
+      <Route path="/products/:slug" element={<ProductDetail />} />
+      <Route path="/product-detail" element={<Navigate to="/products/ribbed-polo-collars" replace />} />
+      <Route path="/tshirt-manufacturing" element={<Navigate to="/products" replace />} />
+      <Route path="/custom-manufacturing" element={<CustomManufacturing />} />
+      <Route path="/gallery" element={<Gallery />} />
+      <Route path="/contact" element={<Contact />} />
+      <Route path="*" element={<Home />} />
+    </Routes>
+  );
+}
+
 export default App;
